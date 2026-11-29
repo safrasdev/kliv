@@ -1,9 +1,11 @@
-// Calling a connected agent into Kliv: "/call max", or just "get Max", and that agent answers in Kliv from a copy of
-// its own session, with its own memory and folder; "/call kliv" gives Kliv back. Kliv's own AI stays the default.
+// Calling a connected agent into Kliv: "/call max". The question goes into the agent's real chat (deliver: the send
+// command the user set, or the terminal tab it runs in) and the agent answers back with `kliv say --ask N`. With no
+// way into its chat, a copy of its session answers, and the card says so. "/call kliv" gives Kliv back.
 import type { WebContents } from 'electron'
 import { readAskAnswer, type AskAnswer, type AskQuestion } from '../../shared/kliv'
 import { sessionExists } from '../agents/find'
 import { runAgent } from '../agents/run'
+import type { SendState } from '../agents/deliver'
 import { connectedNamed, type Connected } from '../agents/store'
 
 const KLIV = 'kliv'
@@ -15,6 +17,14 @@ let listAgents: () => Connected[] = () => []
 let canResume: (agent: Connected) => boolean = sessionExists
 let tellWho: (name: string | null) => void = () => {}
 let showNote: (note: KlivNote) => void = () => {}
+/** Into the agent's real chat: `text` is the one-line question with the screen file and how to answer. */
+export type Deliver = (agent: Connected, ask: { n: number; question: AskQuestion; text: string }) => Promise<SendState>
+let deliver: Deliver = async () => 'none'
+/** An agent in the middle of work may take a while; after this the user gets the bar back and its answer comes later
+ * as a card. */
+let waitMs = 10 * 60_000
+/** Questions waiting for the agent's `kliv say --ask N`. */
+const waiting = new Map<number, { name: string; done: (answer: AskAnswer) => void }>()
 /** Questions whose asker left: their answers come as a card of their own. */
 const detached = new Set<number>()
 let asks = 0
@@ -45,8 +55,12 @@ export function wireKlivCall(
   who: (name: string | null) => void,
   note: (note: KlivNote) => void,
   agents: () => Connected[],
-  resumable: (agent: Connected) => boolean = sessionExists
+  resumable: (agent: Connected) => boolean = sessionExists,
+  into: Deliver = async () => 'none',
+  wait = 10 * 60_000
 ): void {
+  deliver = into
+  waitMs = wait
   tellWho = who
   showNote = note
   listAgents = agents
@@ -108,6 +122,46 @@ function questionText(question: AskQuestion, text: string): string {
 }
 
 /** The question to the called agent; its answer comes back as Kliv's answer. */
+/** The agent answered with `kliv say` (Kliv's answer channel). False when nothing waited for it and it had no name. */
+export function agentSaid(say: { ask: number | null; from: string; text: string }): boolean {
+  if (!say.text.trim()) {
+    return false
+  }
+  let answer: AskAnswer
+  try {
+    answer = readAskAnswer(say.text)
+  } catch {
+    return false
+  }
+  const one = say.ask === null ? undefined : waiting.get(say.ask)
+  if (one && say.ask !== null) {
+    waiting.delete(say.ask)
+    one.done(answer)
+    return true
+  }
+  // Late, or a card of its own.
+  showNote({ from: say.from, answer })
+  return true
+}
+
+function waitForSay(n: number, name: string): Promise<AskAnswer | null> {
+  return new Promise((resolve) => {
+    // Too slow: it stops waiting here, and a later answer comes as a card.
+    const timer = setTimeout(() => {
+      waiting.delete(n)
+      resolve(null)
+    }, waitMs)
+    waiting.set(n, {
+      name,
+      done: (answer) => {
+        clearTimeout(timer)
+        resolve(answer)
+      }
+    })
+  })
+}
+
+/** The question to the called agent: into its real chat when Kliv can reach it, else to a copy of its session. */
 async function askAgent(
   sender: WebContents,
   agent: Connected,
@@ -126,15 +180,26 @@ async function askAgent(
       sender.send('kliv:step', step)
     }
   }
-  onStep(`${agent.name} is on it…`)
-  const answer = await runAgent(agent, { text: questionText(question, text), jpeg: question.jpeg }, onStep)
-    .then(readAskAnswer)
-    .catch((error: unknown) => said(`${agent.name}: ${error instanceof Error ? error.message : 'no answer'}`))
-    .finally(() => {
-      if (live === n) {
-        live = null
-      }
-    })
+  onStep(`Sending to ${agent.name}…`)
+  const sent = await deliver(agent, { n, question, text }).catch((): SendState => 'failed')
+  let answer: AskAnswer
+  if (sent === 'sent') {
+    onStep(`${agent.name} is on it…`)
+    const got = await waitForSay(n, agent.name)
+    // Too slow: its answer still comes later, as a card.
+    answer = got ?? said(`${agent.name} is still working. Its answer will show as a card when it comes.`)
+  } else {
+    onStep(`${agent.name} is on it (a copy)…`)
+    const why = sent === 'none' ? 'its chat is not open where Kliv can reach it' : 'its chat could not take the question'
+    answer = await runAgent(agent, { text: questionText(question, text), jpeg: question.jpeg }, onStep)
+      .then((words) => ({
+        blocks: [...said(`From a copy of ${agent.name}’s session (${why}).`).blocks, ...readAskAnswer(words).blocks]
+      }))
+      .catch((error: unknown) => said(`${agent.name}: ${error instanceof Error ? error.message : 'no answer'}`))
+  }
+  if (live === n) {
+    live = null
+  }
   if (detached.delete(n)) {
     // They left while it worked: the answer comes as a card of its own.
     showNote({ from: agent.name, answer })

@@ -3,6 +3,10 @@ import { Menu, Tray, app, globalShortcut, nativeImage } from 'electron'
 import { join } from 'node:path'
 import { openKliv, registerKliv, setShake } from './kliv/kliv'
 import { readConnected } from './agents/store'
+import { intoChat } from './agents/into-chat'
+import { startWire } from './agents/wire'
+import { agentSaid } from './kliv/kliv-call'
+import { klivData } from './paths'
 import { SHORTCUT, agentsFile, openSettings, readSettings, registerSettings, saveShake } from './settings'
 
 let tray: Tray | null = null
@@ -40,7 +44,17 @@ if (!app.requestSingleInstanceLock()) {
     // A menu-bar app stays when its Settings window closes.
   })
   void app.whenReady().then(() => {
-    registerKliv(() => readConnected(agentsFile()))
+    // The channel agents answer through (kliv say); a /call goes into the agent's real chat.
+    let cli: string | null = null
+    void startWire(klivData('wire'), agentSaid)
+      .then((wire) => {
+        cli = wire.cli
+      })
+      .catch(() => {})
+    registerKliv(
+      () => readConnected(agentsFile()),
+      intoChat({ cli: () => cli, command: () => readSettings().deliver ?? null, shots: klivData('shots') })
+    )
     registerSettings(turnShake)
     setShake(readSettings().shake)
     globalShortcut.register(SHORTCUT, openKliv)

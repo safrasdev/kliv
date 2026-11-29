@@ -12,13 +12,15 @@ import { klivData } from './paths'
 
 export const SHORTCUT = 'Control+Option+K'
 
-export type Settings = { shake: boolean }
+/** `deliver`: optional send command that puts a /call question into an agent's chat ({chat}, {key}; text on stdin). */
+export type Settings = { shake: boolean; deliver?: string[] }
 
 export type AgentRow = {
   kind: AgentKind
   cwd: string
   folder: string
   sessionId: string | null
+  chat: string | null
   running: boolean
   connected: boolean
   name: string
@@ -79,7 +81,9 @@ export function isFirstRun(): boolean {
 export function readSettings(): Settings {
   try {
     const saved = JSON.parse(readFileSync(settingsFile(), 'utf8')) as Partial<Settings>
-    return { shake: saved.shake !== false }
+    const deliver =
+      Array.isArray(saved.deliver) && saved.deliver.every((part) => typeof part === 'string') ? saved.deliver : undefined
+    return { shake: saved.shake !== false, ...(deliver ? { deliver } : {}) }
   } catch {
     return { shake: true }
   }
@@ -101,14 +105,15 @@ export function agentRows(sessions: Session[], running: Agent[], connected: Conn
   const live = new Set(running.filter((one) => one.sessionId).map(key))
   const rows = new Map<string, AgentRow>()
   for (const one of connected) {
-    rows.set(key(one), { ...one, folder: basename(one.cwd), running: live.has(key(one)), connected: true })
+    rows.set(key(one), { ...one, chat: one.chat ?? null, folder: basename(one.cwd), running: live.has(key(one)), connected: true })
   }
-  const add = (one: { kind: AgentKind; sessionId: string; cwd: string }, name: string): void => {
+  const add = (one: { kind: AgentKind; sessionId: string; cwd: string }, name: string, chat: string | null): void => {
     if (!rows.has(key(one))) {
       rows.set(key(one), {
         kind: one.kind,
         cwd: one.cwd,
         sessionId: one.sessionId,
+        chat,
         folder: basename(one.cwd),
         running: live.has(key(one)),
         connected: false,
@@ -117,11 +122,11 @@ export function agentRows(sessions: Session[], running: Agent[], connected: Conn
     }
   }
   for (const one of sessions) {
-    add(one, one.title ?? basename(one.cwd))
+    add(one, one.title ?? basename(one.cwd), one.title)
   }
   for (const one of running) {
     if (one.sessionId && basename(one.cwd)) {
-      add({ ...one, sessionId: one.sessionId }, basename(one.cwd))
+      add({ ...one, sessionId: one.sessionId }, basename(one.cwd), null)
     }
   }
   return [...rows.values()]
@@ -205,7 +210,7 @@ export function registerSettings(onShake: (on: boolean) => void): void {
     const others = readConnected(agentsFile()).filter(
       (one) => !(one.kind === r.kind && (one.sessionId ?? one.cwd) === (r.sessionId ?? r.cwd))
     )
-    const next = r.connected && name ? [...others, { name, kind: r.kind, cwd: r.cwd, sessionId: r.sessionId ?? null }] : others
+    const next = r.connected && name ? [...others, { name, kind: r.kind, cwd: r.cwd, sessionId: r.sessionId ?? null, chat: r.chat ?? null }] : others
     writeConnected(agentsFile(), next)
   })
   ipcMain.handle('settings:open', (event, page: unknown) => {

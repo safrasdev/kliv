@@ -4,7 +4,7 @@ import { app, clipboard, ipcMain, powerMonitor, screen, shell, systemPreferences
 import { ShakeDetector, isAskQuestion, type AskAnswer } from '../../shared/kliv'
 import { askKliv, stopKlivAi, warmKlivAi } from './kliv-ai'
 import { endGuide, isGuideOn, registerGuide, startGuide } from './kliv-guide'
-import { calledAgent, detachKlivAsks, klivCalled, routeAsk, wireKlivCall, type KlivNote } from './kliv-call'
+import { calledAgent, detachKlivAsks, klivCalled, routeAsk, wireKlivCall, type Deliver, type KlivNote } from './kliv-call'
 import type { Connected } from '../agents/store'
 import { klivDriver } from './guide/guide-ai'
 import { agentDriver } from './guide/guide-agent'
@@ -370,7 +370,7 @@ export function openKliv(): void {
   }
 }
 
-export function registerKliv(agents: () => Connected[]): void {
+export function registerKliv(agents: () => Connected[], deliver: Deliver): void {
   if (process.platform !== 'darwin') {
     return
   }
@@ -379,7 +379,9 @@ export function registerKliv(agents: () => Connected[]): void {
   wireKlivCall(
     (name) => askLayer()?.webContents.send('kliv:who', name),
     (note) => void showNote(note),
-    agents
+    agents,
+    undefined,
+    deliver
   )
   watchMac()
   app.on('before-quit', () => {

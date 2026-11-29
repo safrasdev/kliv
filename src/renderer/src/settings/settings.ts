@@ -4,6 +4,7 @@ type AgentRow = {
   cwd: string
   folder: string
   sessionId: string | null
+  chat: string | null
   running: boolean
   connected: boolean
   name: string

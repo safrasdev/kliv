@@ -60,7 +60,8 @@
       ],
       "extendInfo": {
         "LSUIElement": true,
-        "NSScreenCaptureUsageDescription": "Kliv sees your screen to answer about what you point at."
+        "NSScreenCaptureUsageDescription": "Kliv sees your screen to answer about what you point at.",
+        "NSAppleEventsUsageDescription": "Kliv types a /call question into the Terminal or iTerm tab your agent runs in."
       },
       "icon": "resources/icon.icns"
     },

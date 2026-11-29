@@ -2,7 +2,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { AgentKind } from './find'
 
-export type Connected = { name: string; kind: AgentKind; cwd: string; sessionId: string | null }
+/** `chat`: the session's own name (its title), which a send command uses to find the chat. */
+export type Connected = { name: string; kind: AgentKind; cwd: string; sessionId: string | null; chat?: string | null }
 
 export function readConnected(file: string): Connected[] {
   try {

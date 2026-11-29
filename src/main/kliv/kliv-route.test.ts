@@ -10,7 +10,7 @@ vi.mock('../agents/run', () => ({
 }))
 vi.mock('../agents/find', () => ({ sessionExists: () => true }))
 
-const { routeAsk, klivCalled, wireKlivCall, detachKlivAsks } = await import('./kliv-call')
+const { routeAsk, klivCalled, wireKlivCall, detachKlivAsks, agentSaid } = await import('./kliv-call')
 const max = { name: 'Max', kind: 'claude' as const, cwd: '/w', sessionId: 'abc' }
 const gone = { name: 'Old Bot', kind: 'claude' as const, cwd: '/w', sessionId: 'zzz' }
 const steps: string[] = []
@@ -38,12 +38,12 @@ describe('routing a Kliv question', () => {
     expect(runs).toHaveLength(0)
   })
 
-  it('then the question goes to Max, with where they point, and Max answers with a place', async () => {
+  it('with no way into its chat, a copy answers, with where they point, and the card says it was a copy', async () => {
     const answer = await routeAsk(sender, question('is the build ok?'), own('Kliv should not answer'))
     expect(runs[0].text).toContain('cursor at the top')
     expect(runs[0].text).toContain('QUESTION: is the build ok?')
-    expect(answer.blocks[0].place).not.toBeNull()
-    expect(steps).toContain('Max is on it…')
+    expect(words(answer)).toContain('From a copy of Max’s session')
+    expect(answer.blocks.at(-1)?.place).not.toBeNull()
   })
 
   it('"/call kliv" gives Kliv back', async () => {
@@ -132,5 +132,43 @@ describe('/call names', async () => {
     expect(wantsCall(one('[[call Code Helper]]'))).toBe('Code Helper')
     expect(wantsCall(one('[[guide]]'))).toBeNull()
     expect(wantsCall(one('Call Max for that'))).toBeNull()
+  })
+})
+
+describe('/call into the real chat', () => {
+  const sent: { name: string; n: number; text: string }[] = []
+  const into = (state: 'sent' | 'none') => async (agent: { name: string }, ask: { n: number; text: string }) => {
+    sent.push({ name: agent.name, n: ask.n, text: ask.text })
+    return state
+  }
+
+  it('puts the question in the chat and shows the answer the agent sends back with kliv say', async () => {
+    runs.length = 0
+    wireKlivCall((name) => who.push(name), (note) => notes.push(note), () => [max], () => true, into('sent'), 1000)
+    const asked = routeAsk(sender, question('/call max what now?'), own('x'))
+    await new Promise((r) => setTimeout(r, 5))
+    expect(sent.at(-1)?.text).toBe('what now?')
+    expect(steps).toContain('Max is on it…')
+    agentSaid({ ask: sent.at(-1)!.n, from: 'agent', text: 'All good [[1,2,3,4]]' })
+    const answer = await asked
+    expect(words(answer)).toBe('All good')
+    expect(answer.blocks[0].place).not.toBeNull()
+    expect(runs).toHaveLength(0)
+  })
+
+  it('a slow agent: the bar comes back, and its answer later shows as a card', async () => {
+    wireKlivCall((name) => who.push(name), (note) => notes.push(note), () => [max], () => true, into('sent'), 20)
+    const answer = await routeAsk(sender, question('long job'), own('x'))
+    expect(words(answer)).toContain('still working')
+    agentSaid({ ask: sent.at(-1)!.n, from: 'Max', text: 'Finally done' })
+    expect(notes.at(-1)).toMatchObject({ from: 'Max' })
+    await routeAsk(sender, question('/call kliv'), own('x'))
+  })
+})
+
+describe('a bad answer never crashes Kliv', () => {
+  it('an empty answer is refused, not thrown', () => {
+    expect(() => agentSaid({ ask: 999, from: 'agent', text: '' })).not.toThrow()
+    expect(agentSaid({ ask: 999, from: 'agent', text: '   ' })).toBe(false)
   })
 })
