@@ -169,7 +169,10 @@ export function openSettings(): void {
     height: 640,
     title: 'Kliv',
     titleBarStyle: 'hiddenInset',
-    backgroundColor: '#141416',
+    // Real macOS glass behind the page; the page adds Kliv's tint over it.
+    vibrancy: 'under-window',
+    visualEffectState: 'active',
+    backgroundColor: '#00000000',
     show: false,
     webPreferences: {
       preload: join(app.getAppPath(), 'out', 'preload', 'settings.js'),

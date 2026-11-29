@@ -35,7 +35,7 @@ declare global {
   }
 }
 
-import logo from '../../../../resources/logo.png'
+import { startLogo } from './logo'
 
 const api = window.klivSettings
 const KINDS = { claude: 'Claude Code', codex: 'Codex' }
@@ -49,7 +49,11 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 
 function showStatus(id: string, isOk: boolean, title: string, good: string, bad: string, fix?: () => void): void {
   const row = document.getElementById(id)!
-  const text = el('span', {}, el('b', { className: isOk ? 'ok' : 'no' }, title), el('small', {}, isOk ? good : bad))
+  // The green dot pops only when it just turned green, not on every look.
+  const turned = row.dataset.ok === '0' && isOk
+  row.dataset.ok = isOk ? '1' : '0'
+  const dot = isOk ? (turned ? 'ok fresh' : 'ok') : 'no'
+  const text = el('span', { className: 'who' }, el('b', { className: dot }, title), el('small', {}, isOk ? good : bad))
   row.replaceChildren(text, ...(fix && !isOk ? [el('button', { type: 'button', textContent: 'Open Settings', onclick: fix })] : []))
 }
 
@@ -124,7 +128,7 @@ async function show(agents = true): Promise<void> {
   filter()
 }
 
-(document.getElementById('logo') as HTMLImageElement).src = logo
+startLogo(document.getElementById('logo') as HTMLCanvasElement)
 /** Hides the rows that do not match; the rows stay, so a switch is never lost. */
 function filter(): void {
   const words = (document.getElementById('search') as HTMLInputElement).value.trim().toLowerCase()
@@ -134,7 +138,11 @@ function filter(): void {
 }
 
 document.getElementById('search')!.addEventListener('input', filter)
-document.getElementById('refresh')!.addEventListener('click', () => void show())
+document.getElementById('refresh')!.addEventListener('click', (event) => {
+  const button = event.currentTarget as HTMLElement
+  button.classList.add('spinning')
+  void show().finally(() => setTimeout(() => button.classList.remove('spinning'), 350))
+})
 window.addEventListener('focus', () => void show(false))
 void show()
 
