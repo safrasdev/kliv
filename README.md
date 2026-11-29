@@ -118,4 +118,4 @@ Voice (speaking and hearing) is not in this version yet.
 ## License
 
 MIT, see [LICENSE](LICENSE). Parts of Kliv (the computer-use helper and pieces of the screen layer) come from Orca
-(Copyright (c) 2026 Lovecast Inc.), also MIT.
+(Copyright (c) 2026 Lovecast Inc.), also MIT: see [NOTICE](NOTICE).
