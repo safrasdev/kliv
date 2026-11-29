@@ -73,5 +73,10 @@
       "onlyLoadAppFromAsar": true,
       "enableCookieEncryption": true
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/safrasdev/kliv"
+  },
+  "homepage": "https://github.com/safrasdev/kliv"
 }

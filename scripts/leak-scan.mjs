@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Keeps private words out of the repo. Usage: leak-scan.mjs <deny-list> [--staged | --history | --message <file>]
 // The deny list lives outside the repo (a committed list would leak what it guards). One word per line; "#" starts a
-// note; a line starting with "=" matches only as a whole word with the same case, any other line matches anywhere in
+// note; a line starting with "!" is an allowed exact phrase; a line starting with "=" matches only as a whole word with the same case, any other line matches anywhere in
 // any case. No list given: nothing to check (anyone else building Kliv).
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -12,10 +12,14 @@ if (!listPath || !existsSync(listPath)) {
 }
 
 const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const rules = readFileSync(listPath, 'utf8')
+const entries = readFileSync(listPath, 'utf8')
   .split('\n')
   .map((line) => line.trim())
   .filter((line) => line && !line.startsWith('#'))
+// "!" lines are exact phrases that may appear (e.g. the repository's own address); everything else stays blocked.
+const allowed = entries.filter((line) => line.startsWith('!')).map((line) => line.slice(1).toLowerCase())
+const rules = entries
+  .filter((line) => !line.startsWith('!'))
   .map((line) =>
     line.startsWith('=')
       ? new RegExp(`(?<![A-Za-z0-9_])${escape(line.slice(1))}(?![A-Za-z0-9_])`)
@@ -23,8 +27,21 @@ const rules = readFileSync(listPath, 'utf8')
   )
 
 const found = []
+function withoutAllowed(line) {
+  let out = line
+  for (const phrase of allowed) {
+    let at = out.toLowerCase().indexOf(phrase)
+    while (at >= 0) {
+      out = out.slice(0, at) + ' '.repeat(phrase.length) + out.slice(at + phrase.length)
+      at = out.toLowerCase().indexOf(phrase)
+    }
+  }
+  return out
+}
+
 function check(name, text) {
-  text.split('\n').forEach((line, index) => {
+  text.split('\n').forEach((raw, index) => {
+    const line = withoutAllowed(raw)
     if (rules.some((rule) => rule.test(line))) {
       found.push(`${name}:${index + 1}`)
     }

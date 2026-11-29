@@ -99,3 +99,13 @@ describe('leak scan, before it leaves', () => {
     expect(scan(dir, '=+0530\n', '--history').code).toBe(1)
   })
 })
+
+describe('leak scan, allowed phrases', () => {
+  it('a "!" line allows that exact phrase, and the word stays blocked everywhere else', () => {
+    const dir = repo({ 'README.md': 'git clone https://github.com/acmeshop/kliv\n', 'b.ts': 'made by acmeshop\n' })
+    const { code, out } = scan(dir, 'acmeshop\n!github.com/acmeshop/kliv\n')
+    expect(code).toBe(1)
+    expect(out).toContain('b.ts:1')
+    expect(out).not.toContain('README.md')
+  })
+})
