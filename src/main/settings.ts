@@ -3,9 +3,9 @@
 import { BrowserWindow, app, ipcMain, shell, systemPreferences } from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { execFile, spawn } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { findClaude, toolPath } from './claude'
-import { resolveKlivHelperExecutablePath } from './computer/macos-native/macos-native-provider-paths'
+import { klivHelperAppPath, resolveKlivHelperExecutablePath } from './computer/macos-native/macos-native-provider-paths'
 import { findAgents, type AgentKind } from './agents/find'
 import { readConnected, writeConnected, type Connected } from './agents/store'
 import { klivData } from './paths'
@@ -196,9 +196,9 @@ export function registerSettings(onShake: (on: boolean) => void): void {
   ipcMain.handle('settings:open', (event, page: unknown) => {
     if (mine(event.sender) && page === 'helper') {
       // The helper's own permission window puts it in the list and walks the user through it.
-      const helper = resolveKlivHelperExecutablePath()
-      if (helper) {
-        spawn(helper, ['--permission', 'accessibility'], { detached: true, stdio: 'ignore' }).unref()
+      // Opened as an app (not as a child of Kliv), so macOS shows its window and lists it under its own name.
+      if (resolveKlivHelperExecutablePath()) {
+        execFile('/usr/bin/open', ['-n', klivHelperAppPath(), '--args', '--permission', 'accessibility'], () => {})
       }
       return
     }
