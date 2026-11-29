@@ -62,16 +62,17 @@ function agentRow(row: AgentRow): HTMLElement {
   }
   name.addEventListener('change', save)
   on.addEventListener('change', save)
-  const where = `${KINDS[row.kind]} · ${row.cwd}${row.running ? '' : ' · not running now'}`
+  const where = `${KINDS[row.kind]} · ${row.folder}${row.running ? ' · running now' : ''}`
   return el(
     'div',
     { className: 'row agent' },
-    el('span', { className: 'who' }, el('b', {}, row.folder), el('small', { title: row.cwd }, where)),
+    el('span', { className: 'who' }, el('b', {}, row.name), el('small', { title: row.cwd }, where)),
     el('span', { className: 'act' }, name, on)
   )
 }
 
-async function show(): Promise<void> {
+/** Everything; `agents: false` keeps the agent list as it is (coming back to the window must not undo a switch). */
+async function show(agents = true): Promise<void> {
   const view = await api.view()
   if (!view) {
     return
@@ -107,6 +108,9 @@ async function show(): Promise<void> {
   const shake = document.getElementById('shake') as HTMLInputElement
   shake.checked = view.shake
   shake.onchange = () => void api.shake(shake.checked)
+  if (!agents) {
+    return
+  }
   const list = document.getElementById('agents')!
   list.replaceChildren(
     ...(view.agents.length
@@ -117,7 +121,7 @@ async function show(): Promise<void> {
 
 (document.getElementById('logo') as HTMLImageElement).src = logo
 document.getElementById('refresh')!.addEventListener('click', () => void show())
-window.addEventListener('focus', () => void show())
+window.addEventListener('focus', () => void show(false))
 void show()
 
 export {}

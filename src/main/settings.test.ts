@@ -4,27 +4,45 @@ vi.mock('electron', () => ({ app: {}, BrowserWindow: class {}, ipcMain: {}, shel
 const { agentRows } = await import('./settings')
 
 describe('agent rows in Settings', () => {
-  it('shows running agents named by their folder, switched off', () => {
-    const rows = agentRows([{ kind: 'claude', cwd: '/w/shop', sessionId: 'a' }], [])
-    expect(rows).toEqual([
-      { kind: 'claude', cwd: '/w/shop', folder: 'shop', sessionId: 'a', running: true, connected: false, name: 'shop' }
+  const at = Date.now()
+  const session = (id: string, title: string | null, cwd = '/w/shop') =>
+    ({ kind: 'claude' as const, sessionId: id, cwd, title, firstText: 'hi', changedAt: at })
+
+  it('lists saved sessions by the name they were given, else by their folder', () => {
+    const rows = agentRows([session('a', 'Max'), session('b', null, '/w/app')], [], [])
+    expect(rows.map((r) => [r.name, r.connected, r.running])).toEqual([
+      ['Max', false, false],
+      ['app', false, false]
     ])
   })
-  it('keeps a connected agent with its name, running or not, first in the list', () => {
+  it('marks the ones running now, and adds a running agent that has no saved session listed', () => {
     const rows = agentRows(
+      [session('a', 'Max')],
       [
-        { kind: 'codex', cwd: '/w/app', sessionId: 'b' },
-        { kind: 'claude', cwd: '/w/shop', sessionId: 'a' }
+        { kind: 'claude', pid: 1, cwd: '/w/shop', sessionId: 'a' },
+        { kind: 'codex', pid: 2, cwd: '/w/web', sessionId: 'c' },
+        { kind: 'claude', pid: 3, cwd: '/', sessionId: null }
       ],
+      []
+    )
+    expect(rows.map((r) => [r.name, r.kind, r.running])).toEqual([
+      ['Max', 'claude', true],
+      ['web', 'codex', true]
+    ])
+  })
+  it('keeps connected agents first, with the name the user gave them, even when not listed any more', () => {
+    const rows = agentRows(
+      [session('a', 'Max'), session('b', 'Bea')],
+      [],
       [
-        { name: 'Max', kind: 'claude', cwd: '/w/shop', sessionId: 'a' },
-        { name: 'Old', kind: 'claude', cwd: '/w/old', sessionId: 'c' }
+        { name: 'K', kind: 'claude', cwd: '/w/shop', sessionId: 'a' },
+        { name: 'Old', kind: 'claude', cwd: '/w/old', sessionId: 'z' }
       ]
     )
-    expect(rows.map((r) => [r.name, r.connected, r.running])).toEqual([
-      ['Old', true, false],
-      ['Max', true, true],
-      ['app', false, true]
+    expect(rows.map((r) => [r.name, r.connected])).toEqual([
+      ['K', true],
+      ['Old', true],
+      ['Bea', false]
     ])
   })
 })

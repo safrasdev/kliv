@@ -8,7 +8,8 @@ Kliv runs on the AI you already have:
 
 - **Kliv's own AI**: a headless [Claude Code](https://claude.com/claude-code) run (Sonnet, low effort for answers,
   medium for live guides). No API key to paste: it uses your Claude Code sign-in.
-- **Your agents**: any Claude Code or Codex session running on your Mac can be connected in Settings and called into
+- **Your agents**: your named Claude Code sessions (`/rename` in Claude Code), and any Claude Code or Codex session
+  running on your Mac, can be connected in Settings and called into
   Kliv with `/call <name>`. It answers from a copy of its own session, so it knows what it was working on, and your
   real session is never touched.
 

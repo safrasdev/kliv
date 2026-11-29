@@ -6,7 +6,7 @@ import { basename, join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { findClaude, toolPath } from './claude'
 import { klivHelperAppPath, resolveKlivHelperExecutablePath } from './computer/macos-native/macos-native-provider-paths'
-import { findAgents, type AgentKind } from './agents/find'
+import { findAgents, listSessions, type Agent, type AgentKind, type Session } from './agents/find'
 import { readConnected, writeConnected, type Connected } from './agents/store'
 import { klivData } from './paths'
 
@@ -93,27 +93,38 @@ export function saveShake(on: boolean): void {
   saveSettings({ ...readSettings(), shake: on })
 }
 
-/** The agents running now and the ones switched on, one row each (same session = same row). */
-export function agentRows(running: Omit<AgentRow, 'folder' | 'running' | 'connected' | 'name'>[], connected: Connected[]): AgentRow[] {
-  const key = (one: { kind: AgentKind; cwd: string; sessionId: string | null }): string =>
+/** The agents to offer: connected ones first (with the name the user gave), then saved sessions newest first, named by
+ * their own title or folder, marked when running now; a running agent with no listed session is added. One row each. */
+export function agentRows(sessions: Session[], running: Agent[], connected: Connected[]): AgentRow[] {
+  const key = (one: { kind: AgentKind; sessionId: string | null; cwd: string }): string =>
     `${one.kind}:${one.sessionId ?? one.cwd}`
+  const live = new Set(running.filter((one) => one.sessionId).map(key))
   const rows = new Map<string, AgentRow>()
   for (const one of connected) {
-    rows.set(key(one), { ...one, folder: basename(one.cwd), running: false, connected: true })
+    rows.set(key(one), { ...one, folder: basename(one.cwd), running: live.has(key(one)), connected: true })
+  }
+  const add = (one: { kind: AgentKind; sessionId: string; cwd: string }, name: string): void => {
+    if (!rows.has(key(one))) {
+      rows.set(key(one), {
+        kind: one.kind,
+        cwd: one.cwd,
+        sessionId: one.sessionId,
+        folder: basename(one.cwd),
+        running: live.has(key(one)),
+        connected: false,
+        name
+      })
+    }
+  }
+  for (const one of sessions) {
+    add(one, one.title ?? basename(one.cwd))
   }
   for (const one of running) {
-    const had = rows.get(key(one))
-    rows.set(key(one), {
-      kind: one.kind,
-      cwd: one.cwd,
-      sessionId: one.sessionId,
-      folder: basename(one.cwd),
-      running: true,
-      connected: had?.connected ?? false,
-      name: had?.name ?? basename(one.cwd)
-    })
+    if (one.sessionId && basename(one.cwd)) {
+      add({ ...one, sessionId: one.sessionId }, basename(one.cwd))
+    }
   }
-  return [...rows.values()].sort((a, b) => Number(b.connected) - Number(a.connected) || a.folder.localeCompare(b.folder))
+  return [...rows.values()]
 }
 
 async function view(): Promise<SettingsView> {
@@ -132,7 +143,11 @@ async function view(): Promise<SettingsView> {
     accessibility: systemPreferences.isTrustedAccessibilityClient(false),
     shake: readSettings().shake,
     shortcut: SHORTCUT,
-    agents: agentRows(running, readConnected(agentsFile()))
+    agents: agentRows(
+      listSessions(undefined, undefined, new Set(running.flatMap((one) => (one.sessionId ? [one.sessionId] : [])))),
+      running,
+      readConnected(agentsFile())
+    )
   }
 }
 

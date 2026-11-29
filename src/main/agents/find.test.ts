@@ -56,3 +56,41 @@ describe('reading running agents', () => {
     expect(newestFile(join(dir, 'missing'), '.jsonl')).toBeNull()
   })
 })
+
+describe('saved sessions, by their names', async () => {
+  const { listSessions, readSessionHead, readSessionTail } = await import('./find')
+  const line = (o: object) => `${JSON.stringify(o)}\n`
+
+  it('reads where a session runs, how it was started and what was asked first', () => {
+    const head = line({ type: 'user', entrypoint: 'cli', cwd: '/w/shop', message: { content: 'fix the cart' } })
+    expect(readSessionHead(head)).toEqual({ entry: 'cli', cwd: '/w/shop', firstText: 'fix the cart' })
+  })
+
+  it('takes the newest name it was given', () => {
+    const tail = `"}\n${line({ type: 'custom-title', customTitle: 'Old' })}${line({ type: 'assistant' })}${line({ type: 'custom-title', customTitle: 'Max' })}`
+    expect(readSessionTail(tail)).toBe('Max')
+    expect(readSessionTail(line({ type: 'assistant' }))).toBeNull()
+  })
+
+  it('lists recent named Claude Code sessions newest first (and unnamed ones only while running), without headless runs', () => {
+    const home = mkdtempSync(join(tmpdir(), 'kliv-home-'))
+    const dir = join(home, '.claude', 'projects', '-w-shop')
+    mkdirSync(dir, { recursive: true })
+    const id = (n: number) => `0000000${n}-aaaa-bbbb-cccc-dddddddddddd`
+    const write = (n: number, entry: string, title: string | null, age: number) => {
+      const file = join(dir, `${id(n)}.jsonl`)
+      writeFileSync(file, line({ type: 'user', entrypoint: entry, cwd: '/w/shop', message: { content: `ask ${n}` } }) + (title ? line({ type: 'custom-title', customTitle: title }) : ''))
+      const t = Date.now() / 1000 - age
+      utimesSync(file, t, t)
+    }
+    write(1, 'cli', 'Max', 100)
+    write(2, 'sdk-cli', null, 50)
+    write(3, 'claude-vscode', null, 10)
+    write(4, 'cli', 'Too old', 30 * 86400)
+    const list = listSessions(home)
+    // Unnamed sessions are left out unless running now: they are mostly runs that programs start.
+    expect(list.map((s) => [s.sessionId, s.title, s.firstText])).toEqual([[id(1), 'Max', 'ask 1']])
+    expect(list[0]).toMatchObject({ kind: 'claude', cwd: '/w/shop' })
+    expect(listSessions(home, Date.now(), new Set([id(3)])).map((s) => s.sessionId)).toEqual([id(3), id(1)])
+  })
+})

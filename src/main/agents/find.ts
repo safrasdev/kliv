@@ -1,7 +1,7 @@
 // The AI agents running on this Mac right now (Claude Code and Codex), with the folder each works in and the session
 // it is on, so Kliv can hand one of them a question with /call.
 import { execFile } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 
@@ -135,4 +135,115 @@ export function sessionExists(agent: { kind: AgentKind; cwd: string; sessionId: 
     return existsSync(join(claudeProjectDir(home, agent.cwd), `${agent.sessionId}.jsonl`))
   }
   return newestFile(join(home, '.codex', 'sessions'), `${agent.sessionId}.jsonl`) !== null
+}
+
+/** A saved agent session, running now or not: any of them can be called, as a copy. */
+export type Session = {
+  kind: AgentKind
+  sessionId: string
+  cwd: string
+  /** The name it was given (Claude Code: /rename, or its app's chat name). */
+  title: string | null
+  firstText: string | null
+  changedAt: number
+}
+
+const RECENT_DAYS = 14
+const MOST_SESSIONS = 40
+/** The start says where and how a session runs; the end holds its newest name (it is written again and again). */
+const HEAD_BYTES = 64 * 1024
+const TAIL_BYTES = 256 * 1024
+/** Started by a program, not a person: Kliv's own runs, scripts, automations. */
+const HEADLESS_ENTRY = new Set(['sdk-cli', 'sdk-ts', 'sdk-py'])
+
+function readPart(file: string, from: 'start' | 'end', bytes: number): string {
+  const fd = openSync(file, 'r')
+  try {
+    const size = statSync(file).size
+    const length = Math.min(bytes, size)
+    const buffer = Buffer.alloc(length)
+    readSync(fd, buffer, 0, length, from === 'start' ? 0 : size - length)
+    return buffer.toString('utf8')
+  } finally {
+    closeSync(fd)
+  }
+}
+
+function lines(text: string): Record<string, unknown>[] {
+  return text.split('\n').flatMap((line) => {
+    try {
+      const event = JSON.parse(line) as unknown
+      return event && typeof event === 'object' ? [event as Record<string, unknown>] : []
+    } catch {
+      return []
+    }
+  })
+}
+
+export function readSessionHead(text: string): { entry: string | null; cwd: string | null; firstText: string | null } {
+  let entry: string | null = null
+  let cwd: string | null = null
+  let firstText: string | null = null
+  for (const event of lines(text)) {
+    entry ??= typeof event.entrypoint === 'string' ? event.entrypoint : null
+    cwd ??= typeof event.cwd === 'string' ? event.cwd : null
+    if (firstText === null && event.type === 'user') {
+      const content = (event.message as { content?: unknown } | undefined)?.content
+      const words = typeof content === 'string'
+        ? content
+        : Array.isArray(content)
+          ? content.map((part) => (typeof part?.text === 'string' ? part.text : '')).join(' ')
+          : ''
+      firstText = words.replace(/\s+/g, ' ').trim().slice(0, 80) || null
+    }
+  }
+  return { entry, cwd, firstText }
+}
+
+export function readSessionTail(text: string): string | null {
+  let title: string | null = null
+  for (const event of lines(text)) {
+    if (event.type === 'custom-title' && typeof event.customTitle === 'string' && event.customTitle.trim()) {
+      title = event.customTitle.trim()
+    }
+  }
+  return title
+}
+
+/** Named Claude Code sessions changed lately, newest first, without headless runs. An unnamed one is listed only
+ * while it runs (`running`): unnamed sessions are mostly runs that programs start. */
+export function listSessions(home = homedir(), now = Date.now(), running: ReadonlySet<string> = new Set()): Session[] {
+  const root = join(home, '.claude', 'projects')
+  const files: { file: string; at: number }[] = []
+  for (const dir of existsSync(root) ? readdirSync(root, { withFileTypes: true }) : []) {
+    if (!dir.isDirectory()) {
+      continue
+    }
+    for (const name of readdirSync(join(root, dir.name))) {
+      const id = SESSION.exec(name)?.[0]
+      if (id && name === `${id}.jsonl`) {
+        const file = join(root, dir.name, name)
+        const at = statSync(file).mtimeMs
+        if (now - at < RECENT_DAYS * 86_400_000) {
+          files.push({ file, at })
+        }
+      }
+    }
+  }
+  const sessions: Session[] = []
+  for (const { file, at } of files.sort((a, b) => b.at - a.at)) {
+    if (sessions.length >= MOST_SESSIONS) {
+      break
+    }
+    const head = readSessionHead(readPart(file, 'start', HEAD_BYTES))
+    if (!head.cwd || (head.entry && HEADLESS_ENTRY.has(head.entry))) {
+      continue
+    }
+    const sessionId = basename(file, '.jsonl')
+    const title = readSessionTail(readPart(file, 'end', TAIL_BYTES))
+    if (title || running.has(sessionId)) {
+      sessions.push({ kind: 'claude', sessionId, cwd: head.cwd, title, firstText: head.firstText, changedAt: at })
+    }
+  }
+  return sessions
 }
