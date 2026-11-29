@@ -47,12 +47,16 @@ It runs on the AI you already have: [Claude Code](https://claude.com/claude-code
 ## Download
 
 Get **Kliv-…-mac-arm64.zip** from [Releases](https://github.com/safrasdev/kliv/releases), unzip it and move **Kliv** to
-Applications. Kliv isn't signed with a paid Apple Developer ID yet, so macOS blocks it the first time. Run this once in
-Terminal, then open Kliv:
+Applications. Kliv isn't signed with a paid Apple Developer ID yet, so macOS blocks it the first time. Allow it either way:
 
-```sh
-xattr -dr com.apple.quarantine /Applications/Kliv.app
-```
+- **In System Settings:** double-click Kliv and click **Done** on the warning. Open **System Settings → Privacy &
+  Security**, scroll down, click **Open Anyway** next to Kliv and confirm. Kliv Cursor, the small helper Kliv uses for
+  live guides, may ask the same once more the first time you run a guide: allow it the same way.
+- **In Terminal, all at once:**
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/Kliv.app
+  ```
 
 You need macOS 14 or newer on Apple Silicon, and Claude Code installed and signed in. Or build it yourself:
 
