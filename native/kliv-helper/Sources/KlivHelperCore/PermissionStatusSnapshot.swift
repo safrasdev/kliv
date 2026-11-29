@@ -16,7 +16,7 @@ public enum PermissionStatusSnapshotProbe {
     public typealias Probe = @Sendable () -> Bool
 
     private static let probeQueue = DispatchQueue(
-        label: "dev.kliv.helper.permission-status",
+        label: "dev.kliv.cursor.permission-status",
         attributes: .concurrent
     )
 
@@ -55,7 +55,7 @@ public final class PermissionStatusRefreshCoordinator: @unchecked Sendable {
 
     public init(
         workerQueue: DispatchQueue = DispatchQueue(
-            label: "dev.kliv.helper.permission-refresh",
+            label: "dev.kliv.cursor.permission-refresh",
             qos: .userInitiated
         ),
         callbackQueue: DispatchQueue = .main,

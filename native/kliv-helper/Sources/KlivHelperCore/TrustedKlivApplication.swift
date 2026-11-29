@@ -12,13 +12,13 @@ public enum TrustedKlivApplication {
     /// `electron .` in a checkout runs the stock Electron binary from node_modules.
     /// npm's Electron is ad-hoc signed as "Electron"; older builds used "com.github.Electron".
     public static let developmentElectronIds: Set<String> = ["Electron", "com.github.Electron"]
-    public static let helperBundleName = "Kliv Helper.app"
+    public static let helperBundleName = "Kliv Cursor.app"
 
     /// Where this helper sits, which decides the one place its caller may live.
     public enum HelperHome: Equatable, Sendable {
-        /// <Kliv.app>/Contents/Resources/Kliv Helper.app: only that Kliv.app may call.
+        /// <Kliv.app>/Contents/Resources/Kliv Cursor.app: only that Kliv.app may call.
         case packaged(appBundlePath: String)
-        /// <checkout>/native/kliv-helper/.build/Kliv Helper.app: only Electron from that checkout's node_modules.
+        /// <checkout>/native/kliv-helper/.build/Kliv Cursor.app: only Electron from that checkout's node_modules.
         case development(checkoutPath: String)
     }
 

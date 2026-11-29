@@ -1,4 +1,4 @@
-// The window the guide works in, through the computer-use helper (Kliv Helper): what is in it, where each thing is, and acting on
+// The window the guide works in, through the computer-use helper (Kliv Cursor): what is in it, where each thing is, and acting on
 // it in the background. His real mouse never moves.
 import { computerAction, computerSnapshot, computerWindowFrames } from '../../computer'
 import type { AskBox } from '../../../shared/kliv'

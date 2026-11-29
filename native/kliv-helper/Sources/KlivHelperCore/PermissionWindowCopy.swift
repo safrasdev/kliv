@@ -34,10 +34,10 @@ public struct PermissionWindowCopy: Equatable, Sendable {
     }
 
     private static let english = PermissionWindowCopy(
-        windowTitle: "Enable Kliv Helper",
+        windowTitle: "Enable Kliv Cursor",
         checkingTitle: "Checking Computer Use",
         readyTitle: "Computer Use is Ready",
-        enableTitle: "Enable Kliv Helper",
+        enableTitle: "Enable Kliv Cursor",
         checkingSubtitle: "Checking Accessibility and Screenshots.",
         readySubtitle: "Kliv can use local apps when you ask.",
         permissionSubtitle: "Grant permissions so Kliv can use apps when you ask.",
@@ -48,17 +48,17 @@ public struct PermissionWindowCopy: Equatable, Sendable {
         screenRecordingDescription: "Screen Recording",
         allowButton: "Allow",
         doneButton: "Done",
-        dragWindowTitle: "Drag Kliv Helper",
-        dragAccessibilityInstruction: "Drag Kliv Helper into the list above to allow Accessibility.",
-        dragScreenshotsInstruction: "Drag Kliv Helper into the list above to allow Screenshots.",
+        dragWindowTitle: "Drag Kliv Cursor",
+        dragAccessibilityInstruction: "Drag Kliv Cursor into the list above to allow Accessibility.",
+        dragScreenshotsInstruction: "Drag Kliv Cursor into the list above to allow Screenshots.",
         closeButtonDescription: "Close"
     )
 
     private static let chinese = PermissionWindowCopy(
-        windowTitle: "启用 Kliv Helper",
+        windowTitle: "启用 Kliv Cursor",
         checkingTitle: "正在检查计算机使用权限",
         readyTitle: "计算机使用功能已就绪",
-        enableTitle: "启用 Kliv Helper",
+        enableTitle: "启用 Kliv Cursor",
         checkingSubtitle: "正在检查辅助功能和屏幕截图权限。",
         readySubtitle: "当你提出要求时，Kliv 可以使用本地应用。",
         permissionSubtitle: "授予权限，以便 Kliv 在你提出要求时使用应用。",
@@ -69,9 +69,9 @@ public struct PermissionWindowCopy: Equatable, Sendable {
         screenRecordingDescription: "屏幕录制",
         allowButton: "允许",
         doneButton: "完成",
-        dragWindowTitle: "拖入 Kliv Helper",
-        dragAccessibilityInstruction: "将 Kliv Helper 拖入上方列表以允许辅助功能。",
-        dragScreenshotsInstruction: "将 Kliv Helper 拖入上方列表以允许屏幕截图。",
+        dragWindowTitle: "拖入 Kliv Cursor",
+        dragAccessibilityInstruction: "将 Kliv Cursor 拖入上方列表以允许辅助功能。",
+        dragScreenshotsInstruction: "将 Kliv Cursor 拖入上方列表以允许屏幕截图。",
         closeButtonDescription: "关闭"
     )
 

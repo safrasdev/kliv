@@ -986,7 +986,7 @@ final class Provider {
             // should open macOS privacy prompts/settings; runtime calls stay quiet.
             throw ProviderError.coded(
                 "permission_denied",
-                "Accessibility permission is required for Kliv Helper. Open System Settings > Privacy & Security > Accessibility, allow Kliv Helper, then retry."
+                "Accessibility permission is required for Kliv Cursor. Open System Settings > Privacy & Security > Accessibility, allow Kliv Cursor, then retry."
             )
         }
         let appElement = AXUIElementCreateApplication(app.pid)
@@ -1062,7 +1062,7 @@ final class Provider {
         let screenshotStatus: ScreenshotStatus = if screenshot != nil {
             .captured
         } else if includeScreenshot && !canCaptureScreenshot {
-            .failed("Screen Recording permission is required for Kliv Helper; grant permission or pass --no-screenshot to inspect accessibility state only.")
+            .failed("Screen Recording permission is required for Kliv Cursor; grant permission or pass --no-screenshot to inspect accessibility state only.")
         } else if includeScreenshot && visibility != .onScreen {
             .failed("the window \(visibility.reason), so it has no pixels to capture; the accessibility tree is still current. Pass --no-screenshot to skip the capture.")
         } else if includeScreenshot {
@@ -1748,7 +1748,7 @@ private func focusedWindow(appElement: AXUIElement, app: AppDescriptor, inventor
         }
         var windows: CFTypeRef?
         if AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windows) == .apiDisabled {
-            throw ProviderError.coded("permission_denied", "app '\(app.name)' has visible windows but macOS refuses accessibility reads (AX reads stayed blocked for \(outcome.waitedMs)ms after retries). macOS Accessibility may need Kliv Helper toggled off and on again in System Settings.")
+            throw ProviderError.coded("permission_denied", "app '\(app.name)' has visible windows but macOS refuses accessibility reads (AX reads stayed blocked for \(outcome.waitedMs)ms after retries). macOS Accessibility may need Kliv Cursor toggled off and on again in System Settings.")
         }
     }
     let offScreen = observable.filter { $0.element != nil }
@@ -4998,7 +4998,7 @@ private final class DraggableAppTile: NSView, NSDraggingSource {
         icon.imageScaling = .scaleProportionallyUpOrDown
         icon.translatesAutoresizingMaskIntoConstraints = false
 
-        let title = NSTextField(labelWithString: "Kliv Helper")
+        let title = NSTextField(labelWithString: "Kliv Cursor")
         title.font = NSFont.systemFont(ofSize: 15, weight: .semibold)
         title.textColor = PermissionPalette.primaryText
         title.translatesAutoresizingMaskIntoConstraints = false
@@ -5435,7 +5435,7 @@ private func becomeSelfResponsible() {
 }
 
 private func runStdio() {
-    fputs("Kliv Helper must be launched by Kliv in app-agent mode.\n", stderr)
+    fputs("Kliv Cursor must be launched by Kliv in app-agent mode.\n", stderr)
     exit(13)
 }
 

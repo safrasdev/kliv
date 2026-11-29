@@ -29,7 +29,7 @@ describe('agent rows in Settings', () => {
   })
 })
 
-describe("Kliv Helper's own permission", async () => {
+describe("Kliv Cursor's own permission", async () => {
   const { readHelperAccess } = await import('./settings')
   it('reads the helper status line', () => {
     expect(readHelperAccess('{"accessibility":"granted","screenshots":"not-granted","sessionLocked":false}\n')).toBe(true)

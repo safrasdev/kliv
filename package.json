@@ -43,8 +43,8 @@
     ],
     "extraResources": [
       {
-        "from": "native/kliv-helper/.build/Kliv Helper.app",
-        "to": "Kliv Helper.app"
+        "from": "native/kliv-helper/.build/Kliv Cursor.app",
+        "to": "Kliv Cursor.app"
       }
     ],
     "mac": {

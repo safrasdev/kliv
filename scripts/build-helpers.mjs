@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Builds Kliv's two native macOS helpers, ad-hoc signed (no Apple team needed):
 //   native/kliv-screen/main.swift  ->  native/kliv-screen/.build/kliv-screen
-//   native/kliv-helper (SwiftPM)   ->  native/kliv-helper/.build/Kliv Helper.app   (bundle id dev.kliv.helper)
-// The app bundle is adapted from Orca's computer-use helper (MIT). Packaging copies "Kliv Helper.app" into
+//   native/kliv-helper (SwiftPM)   ->  native/kliv-helper/.build/Kliv Cursor.app   (bundle id dev.kliv.cursor)
+// The app bundle is adapted from Orca's computer-use helper (MIT). Packaging copies "Kliv Cursor.app" into
 // Kliv.app/Contents/Resources, where src/main/computer/macos-native/macos-native-provider-paths.ts looks for it.
 // Usage: node scripts/build-helpers.mjs [--universal] [--only screen|helper]
 import { spawnSync } from 'node:child_process'
@@ -17,8 +17,8 @@ const only = argv.includes('--only') ? argv[argv.indexOf('--only') + 1] : null
 const hostTriple = process.arch === 'arm64' ? 'arm64-apple-macosx' : 'x86_64-apple-macosx'
 const triples = universal ? ['arm64-apple-macosx', 'x86_64-apple-macosx'] : [hostTriple]
 
-const HELPER_BUNDLE_ID = 'dev.kliv.helper'
-const HELPER_NAME = 'Kliv Helper'
+const HELPER_BUNDLE_ID = 'dev.kliv.cursor'
+const HELPER_NAME = 'Kliv Cursor'
 const HELPER_EXECUTABLE = 'kliv-helper'
 const SCREEN_ID = 'dev.kliv.screen'
 
@@ -137,9 +137,9 @@ function infoPlist() {
   <key>LSUIElement</key>
   <true/>
   <key>NSAccessibilityUsageDescription</key>
-  <string>Kliv Helper needs Accessibility permission to read and use app windows when you ask Kliv to show you how.</string>
+  <string>Kliv Cursor needs Accessibility permission to read and use app windows when you ask Kliv to show you how.</string>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>Kliv Helper needs Screen Recording permission to see app windows when you ask Kliv to show you how.</string>
+  <string>Kliv Cursor needs Screen Recording permission to see app windows when you ask Kliv to show you how.</string>
 </dict>
 </plist>
 `

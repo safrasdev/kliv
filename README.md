@@ -44,7 +44,7 @@ The first time, macOS asks for two permissions (Kliv's Settings window has butto
 
 - **Screen Recording**: so Kliv can see what you see.
 - **Accessibility**: so Kliv can point at real buttons, pass your clicks through and click for you in a guide.
-  Grant it to both **Kliv** and **Kliv Helper**.
+  Grant it to both **Kliv** and **Kliv Cursor**.
 
 Kliv needs Claude Code installed and signed in (`claude` in a terminal once).
 
@@ -57,7 +57,7 @@ pnpm test
 pnpm typecheck
 ```
 
-While you develop (`pnpm dev`), Kliv Helper trusts any Electron inside this checkout's `node_modules`. Use a built
+While you develop (`pnpm dev`), Kliv Cursor trusts any Electron inside this checkout's `node_modules`. Use a built
 `Kliv.app` day to day: it only trusts itself.
 
 ## License

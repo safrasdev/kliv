@@ -33,7 +33,7 @@ vi.mock('fs', () => ({
 }))
 
 vi.mock('./macos-native-provider-paths', () => ({
-  klivHelperMissingMessage: () => 'Kliv Helper.app was not found',
+  klivHelperMissingMessage: () => 'Kliv Cursor.app was not found',
   resolveKlivHelperExecutablePath: resolveKlivHelperExecutablePathMock
 }))
 
@@ -91,7 +91,7 @@ describe('MacOSNativeProviderClient', () => {
     providers.length = 0
     mkdtempSyncMock.mockImplementation((prefix: string) => `${prefix}${sockets.length}`)
     resolveKlivHelperExecutablePathMock.mockReturnValue(
-      '/Applications/Kliv.app/Contents/Resources/Kliv Helper.app/Contents/MacOS/kliv-helper'
+      '/Applications/Kliv.app/Contents/Resources/Kliv Cursor.app/Contents/MacOS/kliv-helper'
     )
     spawnMock.mockImplementation(() => {
       const provider = new FakeProvider()

@@ -32,7 +32,7 @@ import { RuntimeClientError } from '../runtime-client-error'
 
 const REQUEST_TIMEOUT_MS = 60_000
 
-/** Talks to Kliv Helper.app over a private unix socket; one helper process per client. */
+/** Talks to Kliv Cursor.app over a private unix socket; one helper process per client. */
 export class MacOSNativeProviderClient {
   private socket: net.Socket | null = null
   private readonly providerProcess = new MacOSProviderProcessOwner()

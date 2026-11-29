@@ -28,7 +28,7 @@ export type SettingsView = {
   claude: boolean
   /** Installed and signed in. */
   signedIn: boolean
-  /** Kliv Helper's own Accessibility; null when it can not be told (helper missing, Mac locked). */
+  /** Kliv Cursor's own Accessibility; null when it can not be told (helper missing, Mac locked). */
   helper: boolean | null
   screen: boolean
   accessibility: boolean

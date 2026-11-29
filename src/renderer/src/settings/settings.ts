@@ -99,7 +99,7 @@ async function show(): Promise<void> {
   showStatus(
     'helper',
     view.helper !== false,
-    'Kliv Helper',
+    'Kliv Cursor',
     view.helper === null ? 'Can’t be checked right now.' : 'Can read and press buttons in a live guide.',
     'Needs Accessibility too, for live guides.',
     () => void api.open('helper')

@@ -8,15 +8,15 @@ final class TrustedKlivApplicationTests: XCTestCase {
 
     func testFindsItsHome() {
         XCTAssertEqual(
-            TrustedKlivApplication.home(ofHelperBundlePath: "/Applications/Kliv.app/Contents/Resources/Kliv Helper.app/"),
+            TrustedKlivApplication.home(ofHelperBundlePath: "/Applications/Kliv.app/Contents/Resources/Kliv Cursor.app/"),
             packaged
         )
         XCTAssertEqual(
-            TrustedKlivApplication.home(ofHelperBundlePath: "/src/kliv/native/kliv-helper/.build/Kliv Helper.app"),
+            TrustedKlivApplication.home(ofHelperBundlePath: "/src/kliv/native/kliv-helper/.build/Kliv Cursor.app"),
             development
         )
-        XCTAssertNil(TrustedKlivApplication.home(ofHelperBundlePath: "/tmp/Kliv Helper.app"))
-        XCTAssertNil(TrustedKlivApplication.home(ofHelperBundlePath: "/opt/Contents/Resources/Kliv Helper.app"))
+        XCTAssertNil(TrustedKlivApplication.home(ofHelperBundlePath: "/tmp/Kliv Cursor.app"))
+        XCTAssertNil(TrustedKlivApplication.home(ofHelperBundlePath: "/opt/Contents/Resources/Kliv Cursor.app"))
     }
 
     func testPackagedTrustsOnlyItsOwnKlivApp() {

@@ -27,7 +27,7 @@ public final class AuthenticatedConnectionHangupMonitor: @unchecked Sendable {
     public convenience init(
         fileDescriptor: Int32,
         queue: DispatchQueue = DispatchQueue(
-            label: "dev.kliv.helper.owner-hangup"
+            label: "dev.kliv.cursor.owner-hangup"
         ),
         onEvent: @escaping @Sendable () -> Void = {},
         onHangup: @escaping @Sendable () -> Void
@@ -52,7 +52,7 @@ public final class AuthenticatedConnectionHangupMonitor: @unchecked Sendable {
     init(
         fileDescriptor: Int32,
         queue: DispatchQueue = DispatchQueue(
-            label: "dev.kliv.helper.owner-hangup"
+            label: "dev.kliv.cursor.owner-hangup"
         ),
         registerEvents: RegisterEvents,
         closeDescriptor: @escaping CloseDescriptor,

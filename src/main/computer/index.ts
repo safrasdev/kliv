@@ -1,6 +1,6 @@
 // Adapted from Orca (MIT License, Copyright (c) 2026 Lovecast Inc.); see LICENSE at the repository root.
 // Kliv's computer-use engine: reads an app window's accessibility tree and acts on it in the background, through
-// Kliv Helper.app (native/kliv-helper), straight from the Electron main process. Calls run one at a time, in order.
+// Kliv Cursor.app (native/kliv-helper), straight from the Electron main process. Calls run one at a time, in order.
 import type {
   ComputerActionResult,
   ComputerSnapshotResult
