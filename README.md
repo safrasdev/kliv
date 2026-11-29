@@ -131,6 +131,10 @@ While you develop (`pnpm dev`), Kliv Cursor trusts any Electron inside this chec
 Kliv is new (0.1). If something doesn't work on your Mac, please open an issue with what you did and what you saw.
 Voice (speaking and hearing) is not in this version yet.
 
+## Made by
+
+[@safrasdev](https://github.com/safrasdev), building with Claude.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Parts of Kliv (the computer-use helper and pieces of the screen layer) come from Orca
