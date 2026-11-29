@@ -17,6 +17,8 @@ const only = argv.includes('--only') ? argv[argv.indexOf('--only') + 1] : null
 const hostTriple = process.arch === 'arm64' ? 'arm64-apple-macosx' : 'x86_64-apple-macosx'
 const triples = universal ? ['arm64-apple-macosx', 'x86_64-apple-macosx'] : [hostTriple]
 
+// Paths of this checkout become "." in what the compiler writes, and debug info stays out.
+const NO_MACHINE_PATHS = ['-file-prefix-map', `${root}=.`, '-debug-prefix-map', `${root}=.`, '-gnone']
 const HELPER_BUNDLE_ID = 'dev.kliv.cursor'
 const HELPER_NAME = 'Kliv Cursor'
 const HELPER_EXECUTABLE = 'kliv-helper'
@@ -41,7 +43,7 @@ function buildScreen() {
   try {
     const built = triples.map((triple) => {
       const out = path.join(work, `kliv-screen-${triple}`)
-      run('swiftc', ['-O', source, '-target', `${triple}11.0`, '-o', out])
+      run('swiftc', ['-O', ...NO_MACHINE_PATHS, source, '-target', `${triple}11.0`, '-o', out])
       return out
     })
     mkdirSync(path.dirname(output), { recursive: true })
@@ -74,7 +76,9 @@ function buildHelperApp() {
       '--build-system',
       'native',
       '--product',
-      HELPER_EXECUTABLE
+      HELPER_EXECUTABLE,
+      // No path of the machine that built it inside the program (file names in messages and debug info).
+      ...NO_MACHINE_PATHS.flatMap((flag) => ['-Xswiftc', flag])
     ])
     return path.join(buildDir, triple, 'release', HELPER_EXECUTABLE)
   })

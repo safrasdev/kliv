@@ -44,6 +44,18 @@ It runs on the AI you already have: [Claude Code](https://claude.com/claude-code
 | `/call kliv` | Kliv answers again |
 | Escape, or shake again | Close |
 
+## Download
+
+Get **Kliv-…-mac-arm64.zip** from [Releases](https://github.com/safrasdev/kliv/releases), unzip it and move **Kliv** to
+Applications. Kliv isn't signed with a paid Apple Developer ID yet, so macOS blocks it the first time. Run this once in
+Terminal, then open Kliv:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Kliv.app
+```
+
+You need macOS 14 or newer on Apple Silicon, and Claude Code installed and signed in. Or build it yourself:
+
 ## Build it
 
 Kliv is built from source. You need:
