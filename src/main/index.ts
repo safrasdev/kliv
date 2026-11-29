@@ -1,5 +1,6 @@
 // Kliv: a menu-bar app. Shake the mouse (or press the shortcut) anywhere on the Mac to draw, ask and be shown.
 import { Menu, Tray, app, globalShortcut, nativeImage } from 'electron'
+import { join } from 'node:path'
 import { openKliv, registerKliv, setShake } from './kliv/kliv'
 import { readConnected } from './agents/store'
 import { SHORTCUT, agentsFile, isFirstRun, openSettings, readSettings, registerSettings, saveShake } from './settings'
@@ -43,8 +44,8 @@ if (!app.requestSingleInstanceLock()) {
     registerSettings(turnShake)
     setShake(readSettings().shake)
     globalShortcut.register(SHORTCUT, openKliv)
-    tray = new Tray(nativeImage.createEmpty())
-    tray.setTitle('K')
+    // Kliv's cursor; tray@2x.png next to it is picked on Retina screens.
+    tray = new Tray(nativeImage.createFromPath(join(app.getAppPath(), 'resources', 'tray.png')))
     tray.setToolTip('Kliv')
     tray.setContextMenu(menu())
     if (isFirstRun()) {

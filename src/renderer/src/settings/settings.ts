@@ -34,6 +34,8 @@ declare global {
   }
 }
 
+import logo from '../../../../resources/logo.png'
+
 const api = window.klivSettings
 const KINDS = { claude: 'Claude Code', codex: 'Codex' }
 const SHORT_KEYS: Record<string, string> = { Control: '⌃', Option: '⌥', Command: '⌘', Shift: '⇧' }
@@ -113,6 +115,7 @@ async function show(): Promise<void> {
   )
 }
 
+(document.getElementById('logo') as HTMLImageElement).src = logo
 document.getElementById('refresh')!.addEventListener('click', () => void show())
 window.addEventListener('focus', () => void show())
 void show()

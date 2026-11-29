@@ -12,7 +12,8 @@
     "build:mac": "node scripts/build-mac.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "leak-scan": "node scripts/leak-scan.mjs \"$(git config kliv.denylist)\""
+    "leak-scan": "node scripts/leak-scan.mjs \"$(git config kliv.denylist)\"",
+    "icons": "electron scripts/make-icons.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
@@ -30,6 +31,8 @@
     },
     "files": [
       "out/**",
+      "resources/tray.png",
+      "resources/tray@2x.png",
       "package.json"
     ],
     "extraFiles": [
@@ -58,7 +61,8 @@
       "extendInfo": {
         "LSUIElement": true,
         "NSScreenCaptureUsageDescription": "Kliv sees your screen to answer about what you point at."
-      }
+      },
+      "icon": "resources/icon.icns"
     },
     "electronFuses": {
       "runAsNode": false,
