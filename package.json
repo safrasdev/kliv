@@ -1,0 +1,72 @@
+{
+  "name": "kliv",
+  "version": "0.1.0",
+  "description": "Shake your mouse, draw on your screen, and let an AI show you how, live, one on one.",
+  "license": "MIT",
+  "private": true,
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "build:helpers": "node scripts/build-helpers.mjs",
+    "build:mac": "node scripts/build-mac.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "leak-scan": "node scripts/leak-scan.mjs \"$(git config kliv.denylist)\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "electron": "43.8.7",
+    "electron-builder": "26.15.3",
+    "electron-vite": "^6.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "5.0.5"
+  },
+  "build": {
+    "appId": "dev.kliv.app",
+    "productName": "Kliv",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "native/kliv-screen/.build/kliv-screen",
+        "to": "MacOS/kliv-screen"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "native/kliv-helper/.build/Kliv Helper.app",
+        "to": "Kliv Helper.app"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSScreenCaptureUsageDescription": "Kliv sees your screen to answer about what you point at."
+      }
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "enableCookieEncryption": true
+    }
+  }
+}

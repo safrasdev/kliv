@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stops a commit that carries a private word (deny list: git config kliv.denylist, kept outside the repo).
+exec node scripts/leak-scan.mjs "$(git config kliv.denylist)" --staged

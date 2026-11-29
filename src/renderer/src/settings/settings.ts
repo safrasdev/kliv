@@ -1,0 +1,120 @@
+// The Settings page: plain code, no framework.
+type AgentRow = {
+  kind: 'claude' | 'codex'
+  cwd: string
+  folder: string
+  sessionId: string | null
+  running: boolean
+  connected: boolean
+  name: string
+}
+
+type View = {
+  claude: boolean
+  signedIn: boolean
+  helper: boolean | null
+  screen: boolean
+  accessibility: boolean
+  shake: boolean
+  shortcut: string
+  agents: AgentRow[]
+}
+
+type Api = {
+  view: () => Promise<View | null>
+  shake: (on: boolean) => Promise<void>
+  agent: (row: AgentRow) => Promise<void>
+  open: (page: 'screen' | 'accessibility' | 'helper') => Promise<void>
+}
+
+declare global {
+  // eslint-disable-next-line typescript/consistent-type-definitions -- Window can only be extended as an interface
+  interface Window {
+    klivSettings: Api
+  }
+}
+
+const api = window.klivSettings
+const KINDS = { claude: 'Claude Code', codex: 'Codex' }
+const SHORT_KEYS: Record<string, string> = { Control: '⌃', Option: '⌥', Command: '⌘', Shift: '⇧' }
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...kids)
+  return node
+}
+
+function showStatus(id: string, isOk: boolean, title: string, good: string, bad: string, fix?: () => void): void {
+  const row = document.getElementById(id)!
+  const text = el('span', {}, el('b', { className: isOk ? 'ok' : 'no' }, title), el('small', {}, isOk ? good : bad))
+  row.replaceChildren(text, ...(fix && !isOk ? [el('button', { type: 'button', textContent: 'Open Settings', onclick: fix })] : []))
+}
+
+function agentRow(row: AgentRow): HTMLElement {
+  const name = el('input', { type: 'text', value: row.name, placeholder: 'Name', spellcheck: false })
+  const on = el('input', { type: 'checkbox', className: 'switch', checked: row.connected })
+  const save = (): void => {
+    const next = { ...row, name: name.value.trim(), connected: on.checked && name.value.trim() !== '' }
+    on.checked = next.connected
+    void api.agent(next)
+  }
+  name.addEventListener('change', save)
+  on.addEventListener('change', save)
+  const where = `${KINDS[row.kind]} · ${row.cwd}${row.running ? '' : ' · not running now'}`
+  return el(
+    'div',
+    { className: 'row agent' },
+    el('span', { className: 'who' }, el('b', {}, row.folder), el('small', { title: row.cwd }, where)),
+    el('span', { className: 'act' }, name, on)
+  )
+}
+
+async function show(): Promise<void> {
+  const view = await api.view()
+  if (!view) {
+    return
+  }
+  document.getElementById('shortcut')!.textContent = view.shortcut
+    .split('+')
+    .map((key) => SHORT_KEYS[key] ?? key)
+    .join('')
+  showStatus(
+    'claude',
+    view.claude && view.signedIn,
+    'Claude Code',
+    'Signed in. Kliv answers with it.',
+    view.claude ? 'Installed, not signed in: run claude in a terminal once.' : 'Not found. Install Claude Code and sign in once.'
+  )
+  showStatus('screen', view.screen, 'Screen Recording', 'Kliv can see your screen.', 'Needed to see your screen.', () => void api.open('screen'))
+  showStatus(
+    'accessibility',
+    view.accessibility,
+    'Accessibility',
+    'Kliv can point, click and pass your clicks through.',
+    'Needed to point at buttons and click for you.',
+    () => void api.open('accessibility')
+  )
+  showStatus(
+    'helper',
+    view.helper !== false,
+    'Kliv Helper',
+    view.helper === null ? 'Can’t be checked right now.' : 'Can read and press buttons in a live guide.',
+    'Needs Accessibility too, for live guides.',
+    () => void api.open('helper')
+  )
+  const shake = document.getElementById('shake') as HTMLInputElement
+  shake.checked = view.shake
+  shake.onchange = () => void api.shake(shake.checked)
+  const list = document.getElementById('agents')!
+  list.replaceChildren(
+    ...(view.agents.length
+      ? view.agents.map(agentRow)
+      : [el('p', { className: 'empty', textContent: 'No Claude Code or Codex running right now. Start one in a terminal, then Refresh.' })])
+  )
+}
+
+document.getElementById('refresh')!.addEventListener('click', () => void show())
+window.addEventListener('focus', () => void show())
+void show()
+
+export {}

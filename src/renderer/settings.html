@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Kliv</title>
+    <link rel="stylesheet" href="/src/settings/settings.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Kliv</h1>
+      <p>Shake your mouse, or press <kbd id="shortcut"></kbd>, to draw on your screen and ask.</p>
+    </header>
+    <section>
+      <h2>Ready</h2>
+      <div class="row" id="claude"></div>
+      <div class="row" id="screen"></div>
+      <div class="row" id="accessibility"></div>
+      <div class="row" id="helper"></div>
+      <label class="row">
+        <span><b>Shake to open</b><small>Shake the mouse anywhere to open Kliv.</small></span>
+        <input type="checkbox" id="shake" class="switch" />
+      </label>
+    </section>
+    <section>
+      <div class="head">
+        <h2>Agents on this Mac</h2>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+      <p class="hint">
+        Switch one on and give it a name. In Kliv, type <kbd>/call name</kbd> and it answers from its own work, with its own
+        memory. <kbd>/call kliv</kbd> gives Kliv back.
+      </p>
+      <div id="agents"></div>
+    </section>
+    <script type="module" src="/src/settings/settings.ts"></script>
+  </body>
+</html>

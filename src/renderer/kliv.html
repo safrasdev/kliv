@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:"
+    />
+    <title>Kliv</title>
+    <link rel="stylesheet" href="/src/kliv/kliv.css" />
+  </head>
+  <body>
+    <canvas id="ink"></canvas>
+    <canvas id="live"></canvas>
+    <div id="ring"></div>
+    <div id="answer"></div>
+    <svg id="lines" aria-hidden="true"></svg>
+    <div id="pins"></div>
+    <canvas id="guide"></canvas>
+    <section id="say" aria-live="polite">
+      <button type="button" class="stop" aria-label="Stop the guide">
+        <svg width="10" height="10"><path d="M1 1l8 8m0-8l-8 8" /></svg>
+      </button>
+      <div class="said"></div>
+      <div class="reply">
+        <input type="text" aria-label="Your answer" maxlength="2000" />
+        <button type="button" class="no">No</button>
+        <button type="button" class="okay">Got it</button>
+      </div>
+      <small class="step-of"></small>
+    </section>
+    <button type="button" id="away"><i></i><span></span></button>
+    <canvas id="blob"></canvas>
+    <div id="bar">
+      <b id="who" hidden></b>
+      <input
+        type="text"
+        aria-label="Ask about your screen"
+        placeholder="Ask about your screen"
+        maxlength="1500"
+      />
+    </div>
+    <div id="dots" aria-label="Thinking"><span></span><i></i><i></i><i></i></div>
+    <script type="module" src="/src/kliv/kliv.ts"></script>
+  </body>
+</html>

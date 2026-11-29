@@ -1,0 +1,7 @@
+node_modules/
+out/
+dist/
+native/**/.build/
+.superpowers/
+*.log
+.DS_Store

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node scripts/leak-scan.mjs "$(git config kliv.denylist)" --message "$1"

@@ -1,0 +1,827 @@
+/* The layer of "Shake to ask". See-through: only what is drawn here covers the screen. */
+:root {
+  --spring: linear(
+    0,
+    0.07 5%,
+    0.27 12%,
+    0.62 24%,
+    0.85 34%,
+    0.975 45%,
+    1.015 55%,
+    1.018 64%,
+    1.004 82%,
+    1
+  );
+  --amber: #ff9a4d;
+  font:
+    14px/1.4 -apple-system,
+    'SF Pro Text',
+    system-ui,
+    sans-serif;
+  color: #f4f1ee;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.on,
+body.on * {
+  cursor: none !important;
+}
+body:not(.on, .leaving, .keeping, .kept) #blob,
+body:not(.on) #bar,
+body:not(.on) #dots {
+  visibility: hidden;
+}
+#ink,
+#live,
+#lines,
+#blob,
+#bar,
+#dots,
+#ring,
+.pin {
+  position: fixed;
+  pointer-events: none;
+}
+#ink,
+#live,
+#lines {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#ink {
+  transition: opacity 0.25s;
+}
+#lines {
+  z-index: 3;
+  overflow: visible;
+}
+#pins {
+  position: fixed;
+  z-index: 4;
+}
+#blob,
+#bar,
+#dots {
+  top: 0;
+  left: 0;
+  z-index: 5;
+}
+#blob {
+  width: 900px;
+  height: 300px;
+}
+#bar {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  overflow: hidden;
+}
+/* Who answers when an agent is called in ("/call forge"). */
+#who {
+  flex: none;
+  margin-left: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f9731622;
+  color: #c2410c;
+  font:
+    650 12px/16px -apple-system,
+    'SF Pro Text',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+#who[hidden] {
+  display: none;
+}
+#who:not([hidden]) + input {
+  padding-left: 10px;
+}
+#bar input {
+  width: 100%;
+  padding: 0 20px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font:
+    560 15px/44px -apple-system,
+    'SF Pro Text',
+    system-ui,
+    sans-serif;
+  color: #1b1b1d;
+  caret-color: #f97316;
+}
+#bar input::placeholder {
+  color: #0007;
+}
+/* Listening for his question: the words breathe in Kliv's colour. */
+#bar.listening input::placeholder {
+  color: #f97316;
+  animation: listen 1.2s ease-in-out infinite;
+}
+@keyframes listen {
+  50% {
+    opacity: 0.45;
+  }
+}
+#dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  opacity: 0;
+}
+#dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1b1b1d;
+  opacity: 0.3;
+}
+#dots span {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 560;
+  white-space: nowrap;
+  color: #1b1b1d;
+}
+#dots span:not(:empty) {
+  margin-right: 4px;
+}
+body.thinking #dots i {
+  animation: think 1s ease-in-out infinite;
+}
+#dots i:nth-of-type(2) {
+  animation-delay: 0.14s !important;
+}
+#dots i:nth-of-type(3) {
+  animation-delay: 0.28s !important;
+}
+@keyframes think {
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+    filter: blur(8px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    scale: 0.35;
+    filter: blur(14px);
+  }
+}
+
+/* small answer */
+.tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, 60vw);
+  min-height: 54px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 27px;
+  background: linear-gradient(#fffefc, #efece8);
+  box-shadow: 0 14px 40px #0008;
+  font:
+    660 21px/1.25 -apple-system,
+    'SF Pro Display',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+  text-align: left;
+  color: #1b1b1d;
+  animation: pop 0.5s var(--spring);
+}
+.tag.hangs {
+  pointer-events: none;
+}
+.tag.color {
+  padding-left: 8px;
+}
+.tag.small {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+.tag u {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+
+/* long answer: the Analyst's card, solid, because the screen under it can't be blurred */
+.card {
+  position: fixed;
+  z-index: 2;
+  width: min(372px, calc(100vw - 48px));
+  max-height: 62vh;
+  padding: 20px 24px 22px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-radius: 32px;
+  corner-shape: superellipse(1.7);
+  background: linear-gradient(160deg, #ffffff1c, #ffffff08 40%, #ffffff0d), #17181c;
+  box-shadow:
+    inset 0 1px 0 #ffffff38,
+    inset 0 0 0 1px #ffffff17,
+    0 22px 60px #0009;
+  animation: rise 0.5s var(--spring);
+}
+.card.long {
+  width: min(460px, calc(100vw - 48px));
+}
+.card > p {
+  margin: 0 76px 8px 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ffffff85;
+}
+.card > .round {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #34353a;
+  color: #ffffffc0;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.card > .round.copy {
+  right: 52px;
+}
+.card > .round:hover {
+  background: #484a50;
+}
+.card > .round.done {
+  color: #4ade80;
+}
+.card > .round path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.words {
+  display: grid;
+  gap: 9px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: #f4f1eeeb;
+  overflow-wrap: anywhere;
+}
+.words span {
+  white-space: pre-wrap;
+}
+.words .head {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.words strong {
+  font-weight: 650;
+  color: #fff;
+}
+.words .link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: #ffffff59;
+  text-underline-offset: 3px;
+  color: inherit;
+}
+#say .words .link {
+  text-decoration-color: #0005;
+}
+.words .link:hover {
+  color: var(--amber);
+}
+.words code,
+.words pre {
+  font:
+    13.5px/1.45 ui-monospace,
+    'SF Mono',
+    monospace;
+}
+.words code {
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: #ffffff17;
+}
+.words pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 18px;
+  corner-shape: superellipse(1.7);
+  background: #0000004d;
+  white-space: pre-wrap;
+}
+.words .step,
+.words .bullet,
+.words .numbered {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.words i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  translate: 0 -3px;
+  margin: 0 2px 0 4px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.words .numbered {
+  margin: -3px -8px;
+  padding: 3px 8px;
+  border-radius: 18px;
+  corner-shape: superellipse(1.7);
+  transition: background 0.2s;
+}
+.words .numbered i {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  translate: none;
+  background: #ffffff17;
+  font:
+    650 13px/26px -apple-system,
+    system-ui,
+    sans-serif;
+  text-align: center;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.words [data-mark]:hover {
+  background: #ffffff0f;
+}
+.words [data-mark]:hover i {
+  background: var(--amber);
+  color: #1b1310;
+}
+.card .act {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 20px;
+  corner-shape: superellipse(1.7);
+  background: #ff9a4d29;
+  font:
+    590 15px/1.4 -apple-system,
+    system-ui,
+    sans-serif;
+  text-align: left;
+  color: inherit;
+}
+
+/* marks on the real thing */
+.pin {
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ff6b5e, #ffab4d);
+  box-shadow: 0 8px 20px #0007;
+  font:
+    700 13.5px/25px -apple-system,
+    system-ui,
+    sans-serif;
+  text-align: center;
+  color: #fff;
+  animation: pop 0.5s var(--spring) backwards;
+  transition: scale 0.4s var(--spring);
+}
+.pin.on {
+  scale: 1.25;
+}
+#ring {
+  border: 2.5px solid #fff;
+  corner-shape: superellipse(1.7);
+  box-shadow:
+    0 0 0 2.5px #ff8a4d,
+    0 10px 34px #ff7a4d73;
+  opacity: 0;
+  transition: all 0.5s var(--spring);
+}
+#ring.on {
+  opacity: 1;
+}
+#lines g {
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+#lines.lifted g:not(.on) {
+  opacity: 0.28;
+}
+#lines.far g:not(.on) {
+  opacity: 0;
+}
+#lines g.hidden {
+  visibility: hidden;
+}
+#lines path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: run 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) calc(0.35s + var(--i) * 0.12s) backwards;
+}
+#lines .edge {
+  stroke: #fff;
+  stroke-width: 5;
+  filter: drop-shadow(0 2px 3px #0005);
+}
+#lines .core {
+  stroke: #ff8a4d;
+  stroke-width: 2.2;
+}
+#lines .on .core {
+  stroke-width: 3;
+}
+#lines circle {
+  animation: fade 0.2s calc(0.85s + var(--i) * 0.12s) backwards;
+}
+@keyframes run {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+/* the live guide: a cursor of its own, its popup joined to it */
+#guide,
+#say {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 6;
+}
+#guide {
+  width: 1100px;
+  height: 900px;
+  pointer-events: none;
+}
+#say {
+  width: max-content;
+  min-width: 96px;
+  max-width: 372px;
+  padding: 13px 18px;
+  opacity: 0;
+  color: #1b1b1d;
+}
+body:not(.guide) #guide,
+body:not(.guide) #say {
+  visibility: hidden;
+}
+#say .words {
+  font-size: 15px;
+  color: #1b1b1dee;
+}
+#say .words strong {
+  color: #000;
+}
+#say .words code,
+#say .words pre {
+  background: #0000000f;
+}
+#say .words .numbered i {
+  background: #00000012;
+}
+#say[data-mode='wait'] .words,
+#say[data-mode='confirm'] .words,
+#say[data-mode='say'] .words {
+  padding-right: 24px;
+}
+#say .said {
+  max-height: min(46vh, 520px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#say .stop {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  display: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #0000000d;
+  color: #0009;
+}
+#say .stop path {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+#say[data-mode='wait'] .stop,
+#say[data-mode='confirm'] .stop {
+  display: grid;
+}
+#say .reply {
+  display: none;
+  gap: 8px;
+  margin-top: 11px;
+}
+#say[data-mode='wait'] .reply,
+#say[data-mode='confirm'] .reply {
+  display: flex;
+}
+#say input {
+  display: none;
+  flex: 1;
+  width: 200px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 15px;
+  border: 0;
+  outline: 0;
+  border-radius: 18px;
+  background: #0000000d;
+  font:
+    500 14px -apple-system,
+    system-ui,
+    sans-serif;
+  color: #1b1b1d;
+  caret-color: #f97316;
+}
+#say.talks input {
+  display: block;
+}
+#say input:focus {
+  background: #00000014;
+}
+#say input::placeholder {
+  color: #0007;
+}
+#say .okay,
+#say .no {
+  flex: none;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #1b1b1d;
+  font:
+    620 14px -apple-system,
+    system-ui,
+    sans-serif;
+  color: #fff;
+  transition: scale 0.35s var(--spring);
+}
+#say .okay:active,
+#say .no:active {
+  scale: 0.95;
+}
+#say .no {
+  display: none;
+  background: #00000012;
+  color: #1b1b1d;
+}
+#say[data-mode='confirm'] .no {
+  display: block;
+}
+#say[data-mode='confirm'] .okay {
+  background: #f97316;
+  color: #141211;
+}
+#say .step-of {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #00000073;
+}
+#say .step-of:empty,
+#say[data-mode='work'] .step-of {
+  display: none;
+}
+
+/* The kept card is its own small window: dragging it moves the window. */
+body.kept .card {
+  -webkit-app-region: drag;
+}
+body.kept .card button {
+  -webkit-app-region: no-drag;
+}
+
+/* The card goes and comes back softly: the layer is off the screen for a moment in between. */
+body.keeping .card {
+  opacity: 0;
+}
+body.keeping .card,
+body.kept .card {
+  transition: opacity 0.14s;
+}
+
+/* He left and kept the card: what pointed at the screen goes, because the screen may move now. */
+body.kept #lines,
+body.kept #pins,
+body.kept #ring,
+body.kept #ink,
+body.keeping #lines,
+body.keeping #pins,
+body.keeping #ring {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tag,
+  .card,
+  .pin,
+  #lines path,
+  #lines circle {
+    animation: none;
+  }
+}
+
+/* Kliv's window is under another one where its cursor is: the cursor and popup step away, a note says where it is. */
+body.guide-away #guide,
+body.guide-away #say {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+/* The note lives in the top right corner, under the menu bar. It drips out of the screen's edge like a drop of water,
+   says where Kliv is, then shrinks to a dot; the mouse on the dot opens it again. */
+#away {
+  position: fixed;
+  top: calc(var(--menu, 0px) + 10px);
+  right: 14px;
+  z-index: 7;
+  display: none;
+  align-items: center;
+  gap: 0;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(#fffefc, #efece8);
+  box-shadow:
+    0 8px 24px #0007,
+    inset 0 1px 0 #fff;
+  font:
+    600 13px -apple-system,
+    system-ui,
+    sans-serif;
+  color: #1b1b1d;
+  white-space: nowrap;
+  transform-origin: 100% 0;
+  cursor: pointer;
+  transition:
+    height 0.5s var(--spring),
+    padding 0.5s var(--spring),
+    gap 0.5s var(--spring),
+    border-radius 0.5s var(--spring);
+}
+#away span {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.55s var(--spring),
+    opacity 0.25s;
+}
+#away.said {
+  gap: 9px;
+  height: 34px;
+  padding: 0 16px 0 13px;
+  border-radius: 17px;
+}
+#away.said span {
+  max-width: 280px;
+  opacity: 1;
+  transition:
+    max-width 0.55s var(--spring),
+    opacity 0.3s 0.12s;
+}
+body.guide.guide-away #away {
+  display: inline-flex;
+}
+#away.drop {
+  animation: drip 0.75s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+/* The little drop that splits off and goes back into the edge. */
+#away::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f7f5f2;
+  opacity: 0;
+  pointer-events: none;
+}
+#away.drop::after {
+  animation: split 0.75s ease-out;
+}
+/* Out of the screen's top edge: long while it hangs and falls, flat when it lands, then round. */
+@keyframes drip {
+  0% {
+    translate: 0 calc(-1 * (var(--menu, 0px) + 30px));
+    scale: 0.55 1.7;
+    border-radius: 45% 45% 50% 50% / 60% 60% 40% 40%;
+  }
+  40% {
+    translate: 0 3px;
+    scale: 0.8 1.3;
+    border-radius: 45% 45% 50% 50% / 60% 60% 40% 40%;
+  }
+  58% {
+    translate: 0 0;
+    scale: 1.25 0.78;
+  }
+  78% {
+    scale: 0.94 1.06;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+}
+@keyframes split {
+  0%,
+  30% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  40% {
+    opacity: 1;
+    translate: 0 8px;
+    scale: 0.8 1.3;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -14px;
+    scale: 0.4;
+  }
+}
+#away i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ff6b5e, #ffb24d);
+}
+#away[data-waiting='true'] i {
+  animation: listen 1.2s ease-in-out infinite;
+}
+/* Listening in the guide's popup: the answer box shows, its words breathe in Kliv's colour. */
+#say.listening input {
+  display: block;
+}
+#say.listening input::placeholder {
+  color: #f97316;
+  animation: listen 1.2s ease-in-out infinite;
+}

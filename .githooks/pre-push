@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nothing leaves this Mac with a private word anywhere in its history.
+exec node scripts/leak-scan.mjs "$(git config kliv.denylist)" --history
