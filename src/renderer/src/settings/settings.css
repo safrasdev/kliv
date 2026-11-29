@@ -172,6 +172,24 @@ input[type='text']:focus {
   align-items: center;
   gap: 10px;
 }
+.agent[hidden] {
+  display: none;
+}
+#search {
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff12;
+  color: var(--text);
+  font: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#search:focus {
+  outline: 2px solid var(--accent);
+}
 .empty {
   padding: 10px 0;
   color: var(--soft);

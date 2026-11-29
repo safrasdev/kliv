@@ -64,12 +64,15 @@ function agentRow(row: AgentRow): HTMLElement {
   name.addEventListener('change', save)
   on.addEventListener('change', save)
   const where = `${KINDS[row.kind]} · ${row.folder}${row.running ? ' · running now' : ''}`
-  return el(
+  const line = el(
     'div',
     { className: 'row agent' },
     el('span', { className: 'who' }, el('b', {}, row.name), el('small', { title: row.cwd }, where)),
     el('span', { className: 'act' }, name, on)
   )
+  line.dataset.find = `${row.name} ${row.folder} ${KINDS[row.kind]}`.toLowerCase()
+  return line
+
 }
 
 /** Everything; `agents: false` keeps the agent list as it is (coming back to the window must not undo a switch). */
@@ -118,9 +121,19 @@ async function show(agents = true): Promise<void> {
       ? view.agents.map(agentRow)
       : [el('p', { className: 'empty', textContent: 'No Claude Code or Codex running right now. Start one in a terminal, then Refresh.' })])
   )
+  filter()
 }
 
 (document.getElementById('logo') as HTMLImageElement).src = logo
+/** Hides the rows that do not match; the rows stay, so a switch is never lost. */
+function filter(): void {
+  const words = (document.getElementById('search') as HTMLInputElement).value.trim().toLowerCase()
+  for (const row of document.querySelectorAll<HTMLElement>('#agents .agent')) {
+    row.hidden = words !== '' && !(row.dataset.find ?? '').includes(words)
+  }
+}
+
+document.getElementById('search')!.addEventListener('input', filter)
 document.getElementById('refresh')!.addEventListener('click', () => void show())
 window.addEventListener('focus', () => void show(false))
 void show()
