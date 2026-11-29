@@ -10,6 +10,8 @@ describe('asking a connected agent', () => {
     expect(file).toBe('/bin/claude')
     expect(args.slice(0, 5)).toEqual(['-p', '--resume', 'abc', '--fork-session', '--no-session-persistence'])
     expect(args[args.indexOf('--append-system-prompt') + 1]).toContain('[[x,y,w,h]]')
+    // A resumed session's limit would count its whole history: a long-used agent would stop at once.
+    expect(args).not.toContain('--max-budget-usd')
   })
   it('Codex: its session resumed without saving, with the screen attached and the answer to a file', () => {
     const { file, args } = agentArgs({ ...claude, kind: 'codex' }, '/t/s.jpg', '/t/a.txt')
@@ -22,5 +24,8 @@ describe('asking a connected agent', () => {
     expect(readClaudeLine('{"type":"result","is_error":true,"result":"budget"}')).toEqual({ error: 'budget' })
     expect(readClaudeLine('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read"}]}}')).toEqual({ step: 'Working (Read)…' })
     expect(readClaudeLine('not json')).toEqual({})
+    expect(readClaudeLine('{"type":"result","is_error":true,"subtype":"error_max_budget_usd"}')).toEqual({ error: 'it reached its spending limit' })
+    expect(readClaudeLine('{"type":"result","is_error":true,"subtype":"error_max_turns"}')).toEqual({ error: 'it took too many steps' })
+    expect(readClaudeLine('{"type":"result","is_error":true,"subtype":"error_during_execution"}')).toEqual({ error: 'it hit an error while working' })
   })
 })

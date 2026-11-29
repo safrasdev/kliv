@@ -80,8 +80,8 @@ export function guideArgs(configFile: string, as: GuideAs | null): string[] {
     '--permission-mode',
     'dontAsk',
     '--no-session-persistence',
-    '--max-budget-usd',
-    MOST_USD,
+    // A resumed session's limit counts its whole history; only Kliv's own AI gets one.
+    ...(as ? [] : ['--max-budget-usd', MOST_USD]),
     '--input-format',
     'stream-json',
     '--output-format',

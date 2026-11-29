@@ -7,8 +7,6 @@ import { join } from 'node:path'
 import { claudeCommand, codexCommand, toolPath } from '../claude'
 import type { Connected } from './store'
 
-/** Resuming a long session costs more than Kliv's own empty one. */
-const MOST_USD = '3'
 const TIMEOUT_MS = 10 * 60_000
 
 /** What Kliv is and how to answer in it, for an agent that has never heard of it. */
@@ -32,8 +30,6 @@ export function agentArgs(agent: Connected, imageFile: string, outFile: string):
         '--no-session-persistence',
         '--append-system-prompt',
         AGENT_NOTE,
-        '--max-budget-usd',
-        MOST_USD,
         '--input-format',
         'stream-json',
         '--output-format',
@@ -48,7 +44,20 @@ export function agentArgs(agent: Connected, imageFile: string, outFile: string):
   }
 }
 
-/** A Claude Code stream-json line: its final answer, or what it is doing. */
+const STOPPED: Record<string, string> = {
+  error_max_budget_usd: 'it reached its spending limit',
+  error_max_turns: 'it took too many steps',
+  error_during_execution: 'it hit an error while working'
+}
+
+/** Why a run ended without an answer, in words. */
+function stopped(subtype: unknown): string {
+  return (typeof subtype === 'string' && STOPPED[subtype]) || 'it stopped without an answer'
+}
+
+/** A Claude Code stream-json line: its final answer, or what it is doing. A connected agent has no spending limit
+ * here: on a resumed session the limit counts the session's whole history, so a long-used agent would stop at once.
+ * The time limit stays. */
 export function readClaudeLine(line: string): { result?: string; error?: string; step?: string } {
   let event: Record<string, unknown>
   try {
@@ -58,7 +67,7 @@ export function readClaudeLine(line: string): { result?: string; error?: string;
   }
   if (event.type === 'result') {
     const text = typeof event.result === 'string' ? event.result.trim() : ''
-    return event.is_error === true ? { error: text.slice(0, 200) || 'The agent stopped' } : { result: text }
+    return event.is_error === true ? { error: text.slice(0, 200) || stopped(event.subtype) } : { result: text }
   }
   const parts = (event.message as { content?: { type?: string; name?: string }[] } | undefined)?.content ?? []
   const tool = event.type === 'assistant' ? parts.find((part) => part.type === 'tool_use')?.name : undefined

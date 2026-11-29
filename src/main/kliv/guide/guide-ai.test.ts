@@ -16,6 +16,7 @@ describe('who drives the guide', () => {
     expect(args).not.toContain('--system-prompt')
     expect(args[args.indexOf('--allowedTools') + 1]).toMatch(/^mcp__kliv__/)
     expect(args).toContain('--no-session-persistence')
+    expect(args).not.toContain('--max-budget-usd')
   })
 })
 
