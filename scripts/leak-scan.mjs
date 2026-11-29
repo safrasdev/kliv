@@ -58,12 +58,15 @@ if (messageAt >= 0) {
     }
   }
 }
-if (messageAt < 0) {
+if (messageAt < 0 && !rest.includes('--history')) {
   check('author', git('var', 'GIT_AUTHOR_IDENT'))
   check('committer', git('var', 'GIT_COMMITTER_IDENT'))
 }
 
 if (found.length > 0) {
   console.error(`Private words found (see the deny list):\n${found.join('\n')}`)
+  if (found.some((place) => place.startsWith('author') || place.startsWith('committer'))) {
+    console.error('Your name, email or time zone is in the commit itself: commit as "TZ=UTC git commit ...".')
+  }
   process.exit(1)
 }
