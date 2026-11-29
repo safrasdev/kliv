@@ -48,6 +48,9 @@ The first time, macOS asks for two permissions (Kliv's Settings window has butto
 
 Kliv needs Claude Code installed and signed in (`claude` in a terminal once).
 
+macOS ties the two permissions to the exact build when the app is signed ad hoc, so after a rebuild you grant them
+again. To keep them, build with your own signing identity: `KLIV_SIGN_IDENTITY="Apple Development: …" pnpm build:mac`.
+
 ## Develop
 
 ```sh
